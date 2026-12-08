@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Oh hi there! :)</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Indie+Flower:wght@400&amp;family=Merriweather:wght@400;700&amp;display=swap">
+<style>
+  :root {
+    color-scheme: dark;
+    --font-family: "Merriweather", ui-monospace, monospace;
+    --background: #0e1522;
+    --panel: #172234;
+    --line: #31445e;
+    --text: #f0f5ff;
+    --muted: #b2c1d8;
+    --accent: #a8d4ff;
+  }
+
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--background); color: var(--text); font: 1rem/1.55 var(--font-family); }
+  a { color: var(--accent); text-underline-offset: .2em; }
+  a:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
+  .shell { width: min(100% - 2rem, 730px); margin: auto; }
+  main.shell { margin-block: clamp(1rem, 5vw, 3rem) 1.25rem; }
+  .panel { background: var(--panel); border: 1px solid var(--line); border-radius: 20px; overflow: hidden; }
+  .banner {
+    height: clamp(135px, 25vw, 235px);
+    background: center / cover no-repeat url("banner.gif");
+  }
+  .profile { padding: 0 clamp(16px, 4vw, 32px) 24px; }
+  .avatar, .mini-avatar { border-radius: 50%; object-fit: cover; }
+  .avatar { width: 94px; height: 94px; margin-top: -47px; position: relative; border: 6px solid var(--panel); }
+  h1, .post-info strong { font-family: "Indie Flower", cursive; }
+  h1 { font-size: clamp(2rem, 6vw, 3.15rem); font-weight: 400; line-height: 1.05; margin: 14px 0 4px; }
+  .meta, footer { font-size: .8rem; line-height: 1.5; }
+  .meta { color: var(--muted); }
+  .profile p { margin: 1rem 0 0; }
+  .section-title { font-size: 1rem; margin: 0; }
+  .feed-heading { padding: 15px 24px; border-block: 1px solid var(--line); }
+  article { display: grid; grid-template-columns: 38px 1fr; gap: 12px; padding: 21px 24px; }
+  article + article { border-top: 1px solid var(--line); }
+  .mini-avatar { width: 38px; height: 38px; }
+  article p { margin: .4rem 0 0; }
+  .post-info { display: flex; gap: .3rem .7rem; align-items: baseline; flex-wrap: wrap; }
+  footer { padding-bottom: 1.5rem; text-align: center; }
+  @media (max-width: 360px) { .shell { width: calc(100% - 1rem); } article { padding-inline: 14px; } }
+</style>
+</head>
+<body>
+  <main class="shell">
+    <section class="panel" aria-labelledby="name">
+      <div class="banner" aria-hidden="true"></div>
+      <div class="profile">
+        <img class="avatar" src="avatar.gif" alt="">
+        <h1 id="name">cooper</h1>
+        <p>ayy welcome in!</p>
+        <p>this page serves as a replacement for my previous bsky account.</p>
+        <p>just wanted a space that i control where i can post my thoughts, and i can customize as much as i want :)</p>
+        <p>you can contact me either by my email in the footer or by my Signal @CooperW.47 :)</p>
+      </div>
+      <section aria-labelledby="posts-title">
+        <div class="feed-heading"><h2 class="section-title" id="posts-title">Posts</h2></div>
+        <article>
+          <img class="mini-avatar" src="avatar.gif" alt="">
+          <div>
+            <div class="post-info"><strong>cooper</strong><time class="meta" datetime="2026-12-08">Dec 8, 2026</time></div>
+            <p>i make the rules here 😈</p>
+          </div>
+        </article>
+      </section>
+    </section>
+  </main>
+  <footer class="shell"><a href="mailto:i@cooperwood.land">i@cooperwood.land</a></footer>
+</body>
+</html>
