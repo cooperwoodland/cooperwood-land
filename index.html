@@ -9,9 +9,9 @@
   :root {
     color-scheme: dark;
     --font-family: "Libre Baskerville", ui-monospace, monospace;
-    --background: #0e1522;
+    --background: #080e19;
     --panel: #172234;
-    --line: #31445e;
+    --line: rgba(176, 207, 247, .2);
     --text: #f0f5ff;
     --muted: #b2c1d8;
     --accent: #a8d4ff;
@@ -19,11 +19,32 @@
 
   * { box-sizing: border-box; }
   body { margin: 0; background: var(--background); color: var(--text); font: 1rem/1.55 var(--font-family); }
+  .ascii-waves {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    background: radial-gradient(ellipse at 25% 75%, #142540, transparent 75%);
+  }
   a { color: var(--accent); text-underline-offset: .2em; }
   a:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
-  .shell { width: min(100% - 2rem, 730px); margin: auto; }
+  .shell { position: relative; z-index: 1; width: min(100% - 2rem, 730px); margin: auto; }
   main.shell { margin-block: clamp(1rem, 5vw, 3rem) 1.25rem; }
-  .panel { background: var(--panel); border: 1px solid var(--line); border-radius: 20px; overflow: hidden; }
+  .panel {
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-radius: 20px;
+    overflow: hidden;
+    box-shadow: 0 20px 60px rgba(0, 0, 0, .42), inset 0 1px rgba(255, 255, 255, .12);
+  }
+  @supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+    .panel {
+      background: linear-gradient(150deg, rgba(31, 46, 70, .51), rgba(11, 20, 35, .68));
+      -webkit-backdrop-filter: blur(7px);
+      backdrop-filter: blur(7px);
+    }
+  }
   .banner {
     height: clamp(135px, 25vw, 235px);
     background: center / cover no-repeat url("banner.gif");
@@ -33,6 +54,17 @@
   .avatar { width: 94px; height: 94px; margin-top: -47px; position: relative; border: 6px solid var(--panel); }
   h1, .post-info strong { font-family: "Indie Flower", cursive; }
   h1 { font-size: clamp(2rem, 6vw, 3.15rem); font-weight: 400; line-height: 1.05; margin: 14px 0 4px; }
+  #name { width: fit-content; }
+  #name > span {
+    --glow: 0;
+    color: var(--letter-color);
+    color: color-mix(in srgb, var(--letter-color), #fff7df calc(var(--glow) * 36%));
+    text-shadow:
+      0 0 .09em rgba(255, 243, 195, calc(var(--glow) * .85)),
+      0 0 .32em rgba(255, 186, 70, calc(var(--glow) * .62));
+    transition: color 140ms ease-out, text-shadow 140ms ease-out;
+  }
+  @media (prefers-reduced-motion: reduce) { #name > span { transition: none; } }
   .meta, footer { font-size: .8rem; line-height: 1.5; }
   .meta { color: var(--muted); }
   .profile p { margin: 1rem 0 0; }
@@ -44,16 +76,19 @@
   article p { margin: .4rem 0 0; }
   .post-info { display: flex; gap: .3rem .7rem; align-items: baseline; flex-wrap: wrap; }
   footer { padding-bottom: 1.5rem; text-align: center; }
+  footer a[href^="mailto:"] { text-decoration: none; }
+  footer a { text-shadow: 0 1px 5px var(--background), 0 0 8px var(--background); }
   @media (max-width: 360px) { .shell { width: calc(100% - 1rem); } article { padding-inline: 14px; } }
 </style>
 </head>
 <body>
+  <canvas class="ascii-waves" aria-hidden="true"></canvas>
   <main class="shell">
     <section class="panel" aria-labelledby="name">
       <div class="banner" aria-hidden="true"></div>
       <div class="profile">
         <img class="avatar" src="avatar.gif" alt="">
-        <h1 id="name"><span style="color: #E3D1A0">c</span><span style="color: #E7CF87">o</span><span style="color: #EACC6D">o</span><span style="color: #EECA54">p</span><span style="color: #F1C73A">e</span><span style="color: #F5C521">r</span></h1>
+        <h1 id="name"><span style="--letter-color: #E3D1A0">c</span><span style="--letter-color: #E7CF87">o</span><span style="--letter-color: #EACC6D">o</span><span style="--letter-color: #EECA54">p</span><span style="--letter-color: #F1C73A">e</span><span style="--letter-color: #F5C521">r</span></h1>
         <p>ayy welcome in!</p>
         <p>this page serves as a replacement for my previous bsky account.</p>
         <p>just wanted a space that i control where i can post my thoughts, and i can customize as much as i want :)</p>
@@ -71,6 +106,121 @@
       </section>
     </section>
   </main>
-  <footer class="shell"><a href="mailto:i@cooperwood.land" style="text-decoration: none;">i@cooperwood.land</a></footer>
+  <footer class="shell"><a href="mailto:i@cooperwood.land">i@cooperwood.land</a></footer>
+  <script>
+    (() => {
+      const name = document.getElementById("name");
+      const letters = Array.from(name.children);
+
+      function moveGlow(event) {
+        if (event.pointerType === "touch") return;
+
+        const reach = name.getBoundingClientRect().height * 1.1;
+        const centers = letters.map(letter => {
+          const bounds = letter.getBoundingClientRect();
+          return bounds.left + bounds.width / 2;
+        });
+
+        letters.forEach((letter, index) => {
+          const distance = Math.abs(event.clientX - centers[index]);
+          const proximity = Math.max(0, 1 - distance / reach);
+          letter.style.setProperty("--glow", proximity ** 2);
+        });
+      }
+
+      function hideGlow() {
+        letters.forEach(letter => letter.style.removeProperty("--glow"));
+      }
+
+      name.addEventListener("pointerenter", moveGlow);
+      name.addEventListener("pointermove", moveGlow);
+      name.addEventListener("pointerleave", hideGlow);
+      name.addEventListener("pointercancel", hideGlow);
+    })();
+
+    (() => {
+      const canvas = document.querySelector(".ascii-waves");
+      const ctx = canvas.getContext("2d");
+      if (!ctx) return;
+
+      const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+      const glyphs = ".:-~=+*#";
+      const frameInterval = 1000 / 24;
+      let width, height, columnStep, rowCount;
+      let frameId;
+      let lastFrame;
+      let time = 0;
+
+      function draw() {
+        ctx.clearRect(0, 0, width, height);
+        const horizontalScale = Math.max(640, width);
+
+        // Space the wave rows farther apart as they approach the foreground.
+        for (let row = 0; row < rowCount; row++) {
+          const depth = row / (rowCount - 1);
+          const baseline = height * (-.07 + 1.17 * depth ** 1.28);
+          const amplitude = height * (.028 + .105 * depth);
+
+          for (let x = -columnStep; x < width + columnStep; x += columnStep) {
+            const across = (x - width / 2) / horizontalScale;
+            const swell = across * 11 + depth * 12.5 - time * .62;
+            const ripple = across * 19 - depth * 8 + time * .45;
+            const wave = .68 * Math.sin(swell) + .24 * Math.sin(ripple) + .08 * Math.sin(2 * swell + .7);
+            const y = baseline - amplitude * wave;
+            if (y < -12 || y > height + 12) continue;
+
+            const crest = Math.max(0, (wave + .58) / 1.58);
+            const texture = .5 + .5 * Math.sin(x * .047 + row * 1.7);
+            const density = Math.min(1, crest * (.78 + .22 * texture) + .11 * texture);
+            const glyph = glyphs[Math.floor(density * (glyphs.length - 1))];
+            ctx.globalAlpha = (.12 + .8 * crest ** 1.25) * (.5 + .5 * depth) * (.56 + .44 * texture);
+            ctx.fillText(glyph, x, y);
+          }
+        }
+      }
+
+      function resize() {
+        width = canvas.clientWidth;
+        height = canvas.clientHeight;
+        const pixelRatio = Math.min(window.devicePixelRatio || 1, 2);
+        canvas.width = Math.round(width * pixelRatio);
+        canvas.height = Math.round(height * pixelRatio);
+        ctx.setTransform(pixelRatio, 0, 0, pixelRatio, 0, 0);
+        const fontSize = Math.min(18, Math.max(13, width / 85));
+        ctx.font = `${fontSize}px "Courier New", Courier, monospace`;
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillStyle = "#fff";
+        columnStep = ctx.measureText("M").width * 1.1;
+        rowCount = Math.min(64, Math.max(20, Math.ceil(height / (fontSize * 1.03))));
+        draw();
+      }
+
+      function animate(now) {
+        if (lastFrame === undefined) lastFrame = now;
+        const elapsed = now - lastFrame;
+        if (elapsed >= frameInterval) {
+          time += Math.min(elapsed, 100) / 1000;
+          lastFrame = now;
+          draw();
+        }
+        frameId = requestAnimationFrame(animate);
+      }
+
+      function updateMotion() {
+        cancelAnimationFrame(frameId);
+        lastFrame = undefined;
+        if (!reducedMotion.matches && !document.hidden) {
+          frameId = requestAnimationFrame(animate);
+        }
+      }
+
+      window.addEventListener("resize", resize);
+      reducedMotion.addEventListener("change", updateMotion);
+      document.addEventListener("visibilitychange", updateMotion);
+      resize();
+      updateMotion();
+    })();
+  </script>
 </body>
 </html>
